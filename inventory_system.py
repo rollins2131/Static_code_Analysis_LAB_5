@@ -1,61 +1,115 @@
+"""
+Inventory System – Static Code Analysis Lab 5
+This program manages adding, removing, and saving inventory items.
+It demonstrates static analysis and secure coding best practices.
+"""
+
 import json
 import logging
 from datetime import datetime
 
-# Global variable
+# Configure logging
+logging.basicConfig(
+    filename="inventory.log",
+    level=logging.INFO,
+    format="%(asctime)s - %(levelname)s - %(message)s",
+)
+
+# Global dictionary for inventory data
 stock_data = {}
 
-def addItem(item="default", qty=0, logs=[]):
-    if not item:
-        return
-    stock_data[item] = stock_data.get(item, 0) + qty
-    logs.append("%s: Added %d of %s" % (str(datetime.now()), qty, item))
 
-def removeItem(item, qty):
+def add_item(item="default", qty=0, logs=None):
+    """Add an item with a given quantity to the inventory."""
+    if logs is None:
+        logs = []
+
+    if not isinstance(item, str) or not isinstance(qty, int):
+        logging.warning(
+            "Invalid input types for add_item(): item=%s, qty=%s",
+            item,
+            qty,
+        )
+        return
+
+    stock_data[item] = stock_data.get(item, 0) + qty
+    logs.append(f"{datetime.now()}: Added {qty} of {item}")
+    logging.info("Added %d of %s", qty, item)
+
+
+def remove_item(item, qty):
+    """Remove a given quantity of an item from the inventory."""
     try:
         stock_data[item] -= qty
         if stock_data[item] <= 0:
             del stock_data[item]
-    except:
-        pass
+        logging.info("Removed %d of %s", qty, item)
+    except KeyError:
+        logging.error("Tried to remove a non-existing item: %s", item)
+    except TypeError:
+        logging.error("Invalid type for quantity in remove_item(): %s", qty)
 
-def getQty(item):
-    return stock_data[item]
 
-def loadData(file="inventory.json"):
-    f = open(file, "r")
-    global stock_data
-    stock_data = json.loads(f.read())
-    f.close()
+def get_qty(item):
+    """Return the quantity of a given item."""
+    return stock_data.get(item, 0)
 
-def saveData(file="inventory.json"):
-    f = open(file, "w")
-    f.write(json.dumps(stock_data))
-    f.close()
 
-def printData():
-    print("Items Report")
-    for i in stock_data:
-        print(i, "->", stock_data[i])
+def load_data(file_path="inventory.json"):
+    """Load inventory data from a JSON file."""
+    try:
+        with open(file_path, "r", encoding="utf-8") as file:
+            data = json.load(file)
+            stock_data.clear()
+            stock_data.update(data)
+        logging.info("Loaded data from %s", file_path)
+    except FileNotFoundError:
+        logging.warning(
+            "File %s not found. Starting with empty inventory.",
+            file_path,
+        )
+    except json.JSONDecodeError:
+        logging.error("Invalid JSON format in %s", file_path)
 
-def checkLowItems(threshold=5):
-    result = []
-    for i in stock_data:
-        if stock_data[i] < threshold:
-            result.append(i)
-    return result
+
+def save_data(file_path="inventory.json"):
+    """Save inventory data to a JSON file."""
+    try:
+        with open(file_path, "w", encoding="utf-8") as file:
+            json.dump(stock_data, file, indent=2)
+        logging.info("Data saved successfully to %s", file_path)
+    except OSError as err:
+        logging.error("Error saving data to %s: %s", file_path, err)
+
+
+def print_data():
+    """Print all inventory items and their quantities."""
+    print("\nItems Report")
+    for item, qty in stock_data.items():
+        print(f"{item} -> {qty}")
+
+
+def check_low_items(threshold=5):
+    """Return items that are below the given threshold."""
+    return [item for item, qty in stock_data.items() if qty < threshold]
+
 
 def main():
-    addItem("apple", 10)
-    addItem("banana", -2)
-    addItem(123, "ten")  # invalid types, no check
-    removeItem("apple", 3)
-    removeItem("orange", 1)
-    print("Apple stock:", getQty("apple"))
-    print("Low items:", checkLowItems())
-    saveData()
-    loadData()
-    printData()
-    eval("print('eval used')")  # dangerous
+    """Main demonstration function for the inventory system."""
+    add_item("apple", 10)
+    add_item("banana", 3)
+    add_item("orange", 7)
 
-main()
+    remove_item("apple", 3)
+    remove_item("orange", 1)
+
+    print(f"Apple stock: {get_qty('apple')}")
+    print("Low items:", check_low_items())
+
+    save_data()
+    load_data()
+    print_data()
+
+
+if __name__ == "__main__":
+    main()

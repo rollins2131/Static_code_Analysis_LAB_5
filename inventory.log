@@ -1,0 +1,7 @@
+2025-10-29 04:20:22,648 - INFO - Added 10 of apple
+2025-10-29 04:20:22,648 - INFO - Added 3 of banana
+2025-10-29 04:20:22,648 - INFO - Added 7 of orange
+2025-10-29 04:20:22,648 - INFO - Removed 3 of apple
+2025-10-29 04:20:22,648 - INFO - Removed 1 of orange
+2025-10-29 04:20:22,648 - INFO - Data saved successfully to inventory.json
+2025-10-29 04:20:22,649 - INFO - Loaded data from inventory.json
